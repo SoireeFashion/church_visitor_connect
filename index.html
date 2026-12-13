@@ -2311,7 +2311,7 @@ async function inviteChurchStaff(event){
     email: document.getElementById("staffEmail").value.trim(),
     role: document.getElementById("staffRole").value,
     churchId: CHURCH_ID,
-    churchSlug: CURRENT_CHURCH?.slug || CURRENT_CHURCH?.church_slug || new URLSearchParams(window.location.search).get("church") || ""
+    churchSlug: (CURRENT_CHURCH?.slug || CURRENT_CHURCH?.church_slug || new URLSearchParams(window.location.search).get("church") || "").trim()
   };
 
   message.classList.add("hidden");
@@ -2319,6 +2319,10 @@ async function inviteChurchStaff(event){
   button.textContent = "Sending Invitation...";
 
   try {
+    if (!payload.churchId || !payload.churchSlug) {
+      throw new Error("Your church context is missing. Please sign in again before inviting staff.");
+    }
+
     const { data, error } = await supabaseClient.functions.invoke(
       "invite-church-staff",
       { body: payload }
