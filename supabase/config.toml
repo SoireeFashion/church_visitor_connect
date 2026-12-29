@@ -8,3 +8,7 @@ verify_jwt = true
 
 [functions.church-visitor-photo]
 verify_jwt = true
+
+# The scheduler token is verified inside the function before sending summaries.
+[functions.daily-admin-summary]
+verify_jwt = false
