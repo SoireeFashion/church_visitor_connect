@@ -296,23 +296,13 @@
 
         <div class="divider"></div>
         <h3 class="section-title">Pricing</h3>
-        <div class="signup-pricing">
-          <div class="signup-price-row">
-            <div><strong>One-Time Setup & Activation</strong><div class="subtle">Church configuration, personalized QR code, first administrator setup, and launch preparation.</div></div>
-            <div class="amount">$99</div>
-          </div>
-          <div class="signup-price-row">
-            <div><strong>Visitor Connect Subscription</strong><div class="subtle">Ongoing access to Visitor Connect for your church.</div></div>
-            <div class="amount">$59 / month</div>
-          </div>
-          <div class="signup-total"><span>Due Today</span><span class="amount">$158</span></div>
-          <div class="subtle" style="margin-top:8px">Then $59/month beginning with your next monthly billing cycle. <strong>No long-term contract. Cancel anytime before your next billing date.</strong></div>
-        </div>
-
-        <div class="signup-note">
-          <strong style="color:var(--ink)">Subscription &amp; Cancellation</strong><br>
-          Visitor Connect is $59/month after the one-time $99 setup and activation fee. Your subscription renews automatically each month until canceled. You may cancel at any time before your next billing date to prevent the next monthly charge. The $99 setup and activation fee is non-refundable once account setup has begun. Monthly subscription payments are non-refundable once a billing period has started.
-        </div>
+        <fieldset class="signup-pricing" style="min-width:0">
+          <legend class="subtle">Choose your billing plan</legend>
+          <label class="signup-price-row"><span><input type="radio" name="billingPlan" value="monthly" checked required> Monthly</span><strong class="amount">$59 / month</strong></label>
+          <label class="signup-price-row"><span><input type="radio" name="billingPlan" value="annual" required> Annual</span><strong class="amount">$499 / year</strong></label>
+          <p class="subtle">No setup fee. Your selected plan is charged at checkout.</p>
+        </fieldset>
+        <div class="signup-note">Your selected plan renews until canceled. Cancel before your next billing date to avoid renewal.</div>
 
         <div id="signupCheckoutMessage" class="hidden" role="status" style="margin-top:18px"></div>
         <div class="submit-wrap">
@@ -1131,6 +1121,10 @@ async function guardChurchTrial(role){
 }
 
 function showGetVisitorConnect(){
+  if (location.protocol === "http:" && location.hostname === "getvisitorconnect.com") {
+    location.replace("https://getvisitorconnect.com/?checkout=signup");
+    return;
+  }
   document.getElementById("trialExpiredView")?.classList.add("hidden");
   document.querySelector(".app > header").classList.add("hidden");
   document.getElementById("landingView").classList.add("hidden");
@@ -2930,6 +2924,15 @@ if (church.platformMode) {
 initializeVisitorConnect();
 
 document.getElementById("getVisitorConnectBtn").addEventListener("click", showGetVisitorConnect);
+const checkoutReturn = new URLSearchParams(location.search).get("checkout");
+if (["signup", "success", "cancelled"].includes(checkoutReturn) && !new URLSearchParams(location.search).has("church")) {
+  showGetVisitorConnect();
+  if (checkoutReturn !== "signup") {
+    const message = document.getElementById("signupCheckoutMessage");
+    message.textContent = checkoutReturn === "success" ? "Thank you. We’ll review your payment and email your church administrator after activation." : "Checkout was canceled. You can select a plan and try again.";
+    message.classList.remove("hidden");
+  }
+}
 
 document.getElementById("getVisitorConnectForm").addEventListener("submit", async event => {
   event.preventDefault();
@@ -2942,6 +2945,7 @@ document.getElementById("getVisitorConnectForm").addEventListener("submit", asyn
   message.style.color = "var(--danger)";
 
   const payload = {
+    plan: new FormData(form).get("billingPlan"),
     churchName: document.getElementById("signupChurchName").value.trim(),
     churchWebsite: document.getElementById("signupChurchWebsite").value.trim(),
     adminFirstName: document.getElementById("signupAdminFirstName").value.trim(),
