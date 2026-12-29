@@ -30,13 +30,13 @@ function serviceKey(): string | undefined {
 
 // Central midnight uses the offset applicable at that midnight, not a fixed seasonal offset.
 function centralMidnight(date: string): Date {
-  const utcMidnight = Date.parse(date + "T00:00:00Z");
-  const probe = new Date(utcMidnight + 6 * 3600000);
-  const offset = new Intl.DateTimeFormat("en-US", {
-    timeZone: "America/Chicago", timeZoneName: "longOffset",
-  }).formatToParts(probe).find(part => part.type === "timeZoneName")?.value;
-  if (!offset || !/^GMT[+-]\\d{2}:\\d{2}$/.test(offset)) throw new Error("Unable to resolve Central time");
-  return new Date(date + "T00:00:00" + offset.slice(3));
+  const probe = new Date(Date.parse(date + "T06:00:00Z"));
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Chicago", hour: "2-digit", hourCycle: "h23",
+  }).formatToParts(probe);
+  const hour = Number(parts.find(part => part.type === "hour")?.value);
+  if (hour !== 0 && hour !== 1) throw new Error("Unable to resolve Central time");
+  return new Date(probe.getTime() - hour * 3600000);
 }
 
 function escapeHtml(value: string): string {
